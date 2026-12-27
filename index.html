@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kühlschrank-Koch</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#d22f1e">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Koch">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap">
+<link rel="stylesheet" href="stil.css"></head><body>
+<nav aria-label="Bereiche"><div class="w" id="tabs"><button data-tab="kochen"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7q-2-2 0-4M14 7q-2-2 0-4"/></svg>Kochen</button><button data-tab="einkauf"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M10 13v4M14 13v4"/></svg>Einkauf</button><button data-tab="kochbuch"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H7a2 2 0 0 1-2-2zM5 18h14M9 8h6"/></svg>Kochbuch</button><button data-tab="vorlieben"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14 12 20 12 20z"/></svg>Vorlieben</button></div></nav>
+<section id="login" hidden><div class="mila" id="l-mila"></div><h1>Kühlschrank-Koch</h1><p>Melde dich mit demselben Konto an wie im Familienkalender.</p>
+<form id="l-f"><label class="f">E-Mail<input type="email" id="l-m" autocomplete="username" required></label><label class="f">Passwort<input type="password" id="l-p" autocomplete="current-password" required></label><button class="go gross" id="l-b">Anmelden</button><p id="l-t" role="status"></p></form></section>
+<main id="app">
+<div id="v-kochen">
+ <div class="kopf"><div class="w">
+  <div class="top"><h1>Was ist noch da?</h1>
+   <div class="reihe" id="fotos"><span class="foto go"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg>Kühlschrank fotografieren<input type="file" id="f-neu" accept="image/*" multiple aria-label="Kühlschrank fotografieren"></span><span class="foto zwei">Vorratsregal<input type="file" id="f-dazu" accept="image/*" multiple aria-label="Vorratsregal fotografieren"></span><span class="foto zwei">Obstkorb<input type="file" id="f-obst" accept="image/*" multiple aria-label="Obstkorb fotografieren"></span></div>
+   <p id="status" hidden></p>
+   <div id="busy" role="status" hidden><span id="busytxt"></span><button id="stop">Abbrechen</button></div>
+  </div>
+  <div class="fridge"><div class="innen" id="innen"></div></div><div id="holz"></div>
+ </div></div>
+ <div class="w"><p class="note" style="padding-top:14px">Antippen zum Korrigieren. Gestrichelt heißt unsicher erkannt, gelb heißt bald verbrauchen.</p><p id="hund" style="margin-top:8px" hidden></p>
+ <section class="plan"><h2>Was soll es werden?</h2>
+  <div class="zwei-sp"><div><b>Personen</b><div class="step"><button id="p-" aria-label="Eine Person weniger">−</button><b id="pers">2</b><button id="p+" aria-label="Eine Person mehr">+</button></div></div>
+  <div><b>Zeit höchstens</b><div class="seg" id="zeit"><button data-z="15">15 Min.</button><button data-z="30">30 Min.</button><button data-z="60">60 Min.</button><button data-z="0">Egal</button></div></div></div>
+  <label class="f">Worauf hast du Lust?<input type="text" id="wunsch" maxlength="200" placeholder="z. B. was mit Käse, ohne Ofen"></label>
+  <button class="go gross" id="los">Drei Gerichte vorschlagen</button>
+  <div id="karten"></div>
+ </section></div>
+</div>
+<div id="v-einkauf" class="w" hidden><section><h2>Einkaufsliste</h2><form class="add" id="ein-form"><input type="text" id="ein" maxlength="80" aria-label="Neuer Artikel" placeholder="Was fehlt noch?"><button class="rot">Dazu</button></form><p class="note" style="margin-top:8px">Dieselbe Liste wie im Familienkalender.</p><ul class="liste" id="einliste"></ul><div class="reihe" id="einfuss" style="margin-top:16px"><button id="rein">Erledigtes einräumen</button><button id="kopie">Liste kopieren</button></div></section></div>
+<div id="v-kochbuch" class="w" hidden><section><h2>Kochbuch</h2><p class="note" style="margin-top:6px">Alles, was du gekocht hast. Die letzten zehn Gerichte werden nicht gleich wieder vorgeschlagen.</p><ul class="liste" id="buch"></ul></section></div>
+<div id="v-vorlieben" class="w" hidden><section class="plan"><h2>Vorlieben</h2>
+ <label class="f">Allergien und Unverträglichkeiten<input type="text" id="allergie" maxlength="300" placeholder="z. B. Haselnuss, Laktose"></label>
+ <label class="f">Mögt ihr nicht<input type="text" id="nicht" maxlength="300" placeholder="z. B. Rosenkohl"></label>
+ <label class="f">Mögt ihr besonders<input type="text" id="gern" maxlength="300" placeholder="z. B. Überbackenes, scharf"></label>
+ <label class="f">Immer im Haus<textarea id="basis" maxlength="1500" rows="6"></textarea></label>
+ <div><b>Geräte</b><div class="seg" id="geraete" style="margin-top:6px"></div></div>
+ <p class="note">Bei Allergien bitte immer selbst auf die Packung schauen. Die KI kann sich irren.</p><button id="ab">Abmelden</button></section></div>
+</main>
+<dialog id="dlg"></dialog>
+<div id="msg" role="status" hidden><span></span><button hidden>Rückgängig</button></div>
+<script src="config.js"></script><script src="vendor/supabase.js"></script><script src="daten.js"></script><script src="app.js"></script>
+</body></html>
