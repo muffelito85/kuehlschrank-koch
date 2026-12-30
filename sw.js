@@ -1,5 +1,5 @@
 // Netz zuerst, Zwischenspeicher nur als Notnagel. Räumt nur eigene Speicher auf, nie die des Familienkalenders.
-const CACHE='koch-v1',ASSETS=['./','./index.html','./app.js','./daten.js','./stil.css','./config.js','./vendor/supabase.js','./manifest.webmanifest','./icon-192.png'];
+const CACHE='koch-v2',ASSETS=['./','./index.html','./app.js','./daten.js','./stil.css','./config.js','./vendor/supabase.js','./manifest.webmanifest','./icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('koch-')&&n!==CACHE).map(n=>caches.delete(n))))])));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
