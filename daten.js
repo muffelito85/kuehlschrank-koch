@@ -43,4 +43,16 @@ const start=u=>{ui=u;sb=window.supabase.createClient(C.url,C.anonKey,{auth:{pers
  sb.auth.onAuthStateChange(e=>{if(e=='SIGNED_OUT'&&user)setTimeout(()=>aus(),0)});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ladeAlles()});addEventListener('online',ladeAlles);
  if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});rein()};
-return{start,anmelden,abmelden,vorrat,dok,rezept,rezeptWeg,ki}})();
+async function bringLink(items){
+ const {data,error}=await sb.functions.invoke('kitchen-bring',{body:{items}});
+ if(error||typeof data?.token!=='string'||!/^[\w-]{40,1400}$/.test(data.token))throw Error('Import nicht verfügbar');
+ const page=C.url.replace(/\/$/,'')+'/functions/v1/kitchen-bring/'+data.token;
+ // Wie im Bring!-Widget enthält src die URL des Rezept-Parsers.
+ const parser='https://api.getbring.com/rest/bringrecipes/parser?url='+page;
+ const src=btoa(parser).replaceAll('+','-').replaceAll('/','_');
+ const deep='https://deeplink.getbring.com/import?type=RECIPE&src='+src;
+ const params=new URLSearchParams({pid:'importWidget',c:'kuehlschrank-koch',
+  deep_link_value:deep,af_web_dp:deep,is_retargeting:'false',af_channel:'importRecipe'});
+ return 'https://enjoy.getbring.com/ZAzR?'+params;
+}
+return{bringLink,start,anmelden,abmelden,vorrat,dok,rezept,rezeptWeg,ki}})();
