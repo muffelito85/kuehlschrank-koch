@@ -18,18 +18,24 @@
    <p id="status" hidden></p>
    <div id="busy" role="status" hidden><span id="busytxt"></span><button id="stop">Abbrechen</button></div>
   </div>
+  <button id="markieren" aria-pressed="false">Muss weg markieren</button>
   <div class="fridge"><div class="innen" id="innen"></div></div><div id="holz"></div>
  </div></div>
- <div class="w"><p class="note" style="padding-top:14px">Antippen zum Korrigieren. Gestrichelt heißt unsicher erkannt, gelb heißt bald verbrauchen.</p><p id="hund" style="margin-top:8px" hidden></p>
+ <div class="w"><p class="note" style="padding-top:14px">Antippen zum Korrigieren. Gestrichelt heißt unsicher erkannt, Gelbes wird bevorzugt.</p><p id="hund" style="margin-top:8px" hidden></p>
  <section class="plan"><h2>Was soll es werden?</h2>
   <div class="zwei-sp"><div><b>Personen</b><div class="step"><button id="p-" aria-label="Eine Person weniger">−</button><b id="pers">2</b><button id="p+" aria-label="Eine Person mehr">+</button></div></div>
   <div><b>Zeit höchstens</b><div class="seg" id="zeit"><button data-z="15">15 Min.</button><button data-z="30">30 Min.</button><button data-z="60">60 Min.</button><button data-z="0">Egal</button></div></div></div>
-  <label class="f">Worauf hast du Lust?<input type="text" id="wunsch" maxlength="200" placeholder="z. B. was mit Käse, ohne Ofen"></label>
-  <button class="go gross" id="los">Drei Gerichte vorschlagen</button>
+  <p id="reste" class="note" hidden></p>
+  <label class="reihe"><input type="checkbox" id="nur">Nur was da ist</label>
+  <details><summary>Extra-Wunsch</summary><label class="f">Worauf hast du Lust?<input type="text" id="wunsch" maxlength="200" placeholder="z. B. was mit Käse, ohne Ofen"></label></details>
+  <button class="go gross" id="los">Gerichte finden</button><button id="zufall">Überrasch mich</button>
   <div id="karten"></div>
  </section></div>
 </div>
-<div id="v-kochbuch" class="w" hidden><section><h2>Kochbuch</h2><p class="note" style="margin-top:6px">Alles, was du gekocht hast. Die letzten zehn Gerichte werden nicht gleich wieder vorgeschlagen.</p><ul class="liste" id="buch"></ul></section></div>
+<div id="v-kochbuch" class="w" hidden><section><h2>Kochbuch</h2><p class="note" style="margin-top:6px">Alles, was du gekocht hast. Die letzten zehn Gerichte werden nicht gleich wieder vorgeschlagen.</p><details style="margin-block:16px"><summary>Wochenplan</summary>
+<p class="note">Aus aktuellen Vorschlägen und euren Favoriten. Vorräte vor dem Kochen prüfen.</p>
+<div class="seg" id="tage"><button>3 Tage</button><button>5 Tage</button><button>7 Tage</button></div>
+<div class="stapel" id="plan" aria-live="polite"></div></details><ul class="liste" id="buch"></ul></section></div>
 <div id="v-vorlieben" class="w" hidden><section class="plan"><h2>Vorlieben</h2>
  <label class="f">Allergien und Unverträglichkeiten<input type="text" id="allergie" maxlength="300" placeholder="z. B. Haselnuss, Laktose"></label>
  <label class="f">Mögt ihr nicht<input type="text" id="nicht" maxlength="300" placeholder="z. B. Rosenkohl"></label>
