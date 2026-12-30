@@ -151,11 +151,36 @@ D.addEventListener('close',wach);
 document.addEventListener('visibilitychange',wach);
 const geh=s=>{S.koch.s=s;koch();wach()},auf=r=>{S.koch={r:cp(r),s:-1};koch()};
 const bring=$('bring');
+let linkTimer;
+bring.addEventListener('close',()=>clearTimeout(linkTimer));
 const kauf=r=>{
  const zeilen=fehlt(r).map(z=>[z.name,z.menge].filter(Boolean).join(' '));
  const feld=$('bring-text'), meldung=$('bring-status');
  feld.value=zeilen.join('\n');
  meldung.textContent='';
+ const start=$('bring-start');
+ const items=fehlt(r).map(z=>[z.menge,z.name].filter(Boolean).join(' ').trim());
+ const vorbereiten=async()=>{
+  start.disabled=true;
+  start.textContent='Link wird vorbereitet …';
+  try{
+   const url=await Daten.bringLink(items);
+   if(!bring.open||start.onclick!==vorbereiten)return;
+   start.textContent='In Bring! öffnen';
+   start.onclick=()=>window.open(url,'_blank','noopener,noreferrer');
+   linkTimer=setTimeout(()=>{
+    start.textContent='Link erneuern';
+    start.onclick=vorbereiten;
+   },540000);
+  }catch{
+   if(start.onclick!==vorbereiten)return;
+   start.textContent='Import erneut versuchen';
+   meldung.textContent='Import nicht verfügbar. Du kannst die Zutaten kopieren.';
+  }finally{
+   if(bring.open)start.disabled=false;
+  }
+ };
+ start.onclick=vorbereiten;
  const kopiere=async wert=>{
   try{
    await navigator.clipboard.writeText(wert);
@@ -176,6 +201,7 @@ const kauf=r=>{
   return taste;
  }));
  bring.showModal();
+ vorbereiten();
 };
 D.addEventListener('close',()=>{S.koch=null});
 D.addEventListener('click',e=>{if(e.target.closest('[data-zu]'))D.close()});
