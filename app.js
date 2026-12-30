@@ -54,7 +54,7 @@ const MILA=`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 120q-2-28
 const icon=i=>g((ICON.find(a=>a[0].test(i.n))||[0,i.f=='glas'?GLAS:DOSE])[1]),bek=n=>ICON.some(a=>a[0].test(n)),bilder=r=>{const o=[],m=new Set;for(const z of r.zutaten){const k=ICON.find(a=>a[0].test(z.name));if(k&&!m.has(k)&&!/\böl\b|zucker|mehl/i.test(z.name)){m.add(k);o.push(icon({n:z.name}))}}if(!o.length)o.push(icon({n:'Kräuter'}));return o.slice(0,3).join('')};
 const TELLER='<svg class="teller" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="104" cy="110" rx="94" ry="92" fill="#000" opacity=".16"/><circle cx="100" cy="100" r="92" fill="#fff"/><circle cx="100" cy="100" r="92" fill="none" stroke="#e6dccb" stroke-width="3"/><circle cx="100" cy="100" r="66" fill="#f5efe4"/><path d="M46 76a60 60 0 0 1 40-34" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></svg>',KF={schnell:'#ffc933',gut:'#e2503c',fast:'#6fb84c'};
 const DEF={pers:2,allergie:'',nicht:'',gern:'',basis:'Salz, Pfeffer, Öl, Zucker, Mehl, Gewürze',ger:['Herd','Backofen']};
-const S={tab:'kochen',zeit:30,wunsch:'',v:{items:[]},p:{...DEF},r:{gerichte:[]},ein:[],buch:[],koch:null};
+const S={tab:'kochen',zeit:30,wunsch:'',v:{items:[]},p:{...DEF},r:{gerichte:[]},buch:[],koch:null};
 let ctl=null,ready=false;
 
 // Speichern
@@ -76,10 +76,9 @@ const drawP=()=>{$('pers').textContent=S.p.pers;for(const k of['allergie','nicht
  if(!$('geraete').children.length)$('geraete').innerHTML=GER.map(x=>`<button data-g="${x}">${x}</button>`).join('');for(const b of $('geraete').children)b.setAttribute('aria-pressed',S.p.ger.includes(b.dataset.g))};
 const drawZ=()=>{for(const b of $('zeit').children)b.setAttribute('aria-pressed',+b.dataset.z==S.zeit)};
 const fehlt=r=>r.zutaten.filter(z=>!z.da);
-const drawR=()=>{$('karten').className=S.r.gerichte.length?'karten':'';$('karten').innerHTML=S.r.gerichte.map((r,i)=>{const f=fehlt(r);return `<article class="karte"><div class="bild" style="--k:${KF[r.art]||KF.gut}">${TELLER}<b>${ART[r.art]||'Vorschlag'}</b><b>${r.min} Min.</b><div class="auf">${bilder(r)}</div></div><h3>${esc(r.titel)}</h3><p>${esc(r.warum)}</p><p class="fehl">${f.length?'<b>Fehlt:</b> '+f.map(z=>esc(z.name)).join(', '):'<b>Alles da.</b>'}</p>${f.length?`<button data-kauf="${i}">Auf die Einkaufsliste</button>`:''}<button class="go" data-auf="${i}">Rezept ansehen</button></article>`}).join('')};
-const drawE=()=>{const l=[...S.ein].sort((a,b)=>a.ok-b.ok||(a.am<b.am?-1:1));$('einliste').innerHTML=l.map(e=>`<li><label><input type="checkbox" data-ok="${esc(e.id)}" ${e.ok?'checked':''}><span class="${e.ok?'ab':''}">${esc(e.n)}${e.m?` <span class="note">${esc(e.m)}</span>`:''}</span></label><button data-weg="${esc(e.id)}" aria-label="${esc(e.n)} löschen">Löschen</button></li>`).join('')||`<li><div class="leer">${g(tuete('#d9a066','#b57a3e'))}<p>Nichts auf der Liste. Fehlende Zutaten landen mit einem Tipp hier.</p></div></li>`;$('einfuss').hidden=!l.length;$('rein').disabled=!l.some(e=>e.ok)};
+const drawR=()=>{$('karten').className=S.r.gerichte.length?'karten':'';$('karten').innerHTML=S.r.gerichte.map((r,i)=>{const f=fehlt(r);return `<article class="karte"><div class="bild" style="--k:${KF[r.art]||KF.gut}">${TELLER}<b>${ART[r.art]||'Vorschlag'}</b><b>${r.min} Min.</b><div class="auf">${bilder(r)}</div></div><h3>${esc(r.titel)}</h3><p>${esc(r.warum)}</p><p class="fehl">${f.length?'<b>Fehlt:</b> '+f.map(z=>esc(z.name)).join(', '):'<b>Alles da.</b>'}</p>${f.length?`<button data-kauf="${i}">Fehlendes für Bring!</button>`:''}<button class="go" data-auf="${i}">Rezept ansehen</button></article>`}).join('')};
 const drawB=()=>{const l=[...S.buch].sort((a,b)=>b.am<a.am?-1:1);$('buch').innerHTML=l.map(b=>`<li><div><b>${esc(b.r.titel)}</b><br><span class="note">${new Date(b.am).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}${b.gut==null?'':b.gut?', gern wieder':', eher nicht nochmal'}</span></div><button data-buch="${esc(b.id)}">Ansehen</button><button data-bweg="${esc(b.id)}" aria-label="${esc(b.r.titel)} löschen">Löschen</button></li>`).join('')||`<li><div class="leer">${MILA}<p>Noch nichts gekocht. Nach dem letzten Schritt kommt das Rezept hierher.</p></div></li>`};
-const all=()=>{$('l-mila').innerHTML=MILA;drawTab();drawV();drawP();drawZ();drawR();drawE();drawB();$('wunsch').value=S.wunsch};
+const all=()=>{$('l-mila').innerHTML=MILA;drawTab();drawV();drawP();drawZ();drawR();drawB();$('wunsch').value=S.wunsch};
 
 // KI
 const ERR={unauthorized:'Bitte melde dich neu an.',limit:'Das Monatslimit für die KI ist erreicht. Ab dem nächsten Monat geht es weiter, alles andere klappt wie gewohnt.',credit:'Das KI-Guthaben ist aufgebraucht. Lade es auf platform.claude.com wieder auf.',not_configured:'Die KI ist noch nicht fertig eingerichtet. Zutaten kannst du von Hand eintragen.',image:'Mit diesem Bild klappt es nicht. Nimm bitte ein normales JPG- oder PNG-Foto.',incomplete:'Die Antwort war unvollständig. Bitte noch mal versuchen.',refused:'Dazu wollte die KI nichts sagen. Versuch es mit einem anderen Wunsch oder Foto.',busy:'Die KI ist gerade nicht erreichbar. Versuch es gleich noch mal.',offline:'Keine Verbindung. Schau kurz nach dem Internet.'};
@@ -111,18 +110,43 @@ const uhr=()=>{const b=$('timer');if(!T){return}const s=Math.ceil((T.end-Date.no
 setInterval(uhr,500);
 const brauch=(r,t)=>{const l=r.zutaten.filter(z=>{const w=z.name.toLowerCase().split(/[ ,(]/).filter(w=>w.length>2)[0];return w&&t.toLowerCase().includes(w)&&bek(z.name)}).slice(0,4);return l.length?`<div class="brauch">${l.map(z=>`<span>${icon({n:z.name})}${esc(z.menge)} ${esc(z.name)}</span>`).join('')}</div>`:''};
 const koch=()=>{const{r,s}=S.koch,n=r.schritte.length;
- if(s<0){const f=fehlt(r);zeig(`<div class="stapel"><div class="kopfz"><h2>${esc(r.titel)}</h2><button data-zu>Schließen</button></div><p>${esc(r.warum)}</p><div><h3 style="margin-bottom:6px">Für ${r.pers} ${r.pers==1?'Person':'Personen'}, ${r.min} Min.</h3>${r.zutaten.map(z=>`<div class="menge"><span>${bek(z.name)?icon({n:z.name}):''}${esc(z.name)}${z.da?'':' <b style="color:var(--hell)">fehlt</b>'}</span><b>${esc(z.menge)}</b></div>`).join('')}</div>${r.hinweis?`<p>${esc(r.hinweis)}</p>`:''}${f.length?'<button id="k-kauf">Fehlendes auf die Einkaufsliste</button>':''}<button class="go gross" id="k-los">Los, kochen</button></div>`,1);if(f.length)$('k-kauf').onclick=()=>kauf(r);$('k-los').onclick=()=>geh(0)}
+ if(s<0){const f=fehlt(r);zeig(`<div class="stapel"><div class="kopfz"><h2>${esc(r.titel)}</h2><button data-zu>Schließen</button></div><p>${esc(r.warum)}</p><div><h3 style="margin-bottom:6px">Für ${r.pers} ${r.pers==1?'Person':'Personen'}, ${r.min} Min.</h3>${r.zutaten.map(z=>`<div class="menge"><span>${bek(z.name)?icon({n:z.name}):''}${esc(z.name)}${z.da?'':' <b style="color:var(--hell)">fehlt</b>'}</span><b>${esc(z.menge)}</b></div>`).join('')}</div>${r.hinweis?`<p>${esc(r.hinweis)}</p>`:''}${f.length?'<button id="k-kauf">Fehlendes für Bring!</button>':''}<button class="go gross" id="k-los">Los, kochen</button></div>`,1);if(f.length)$('k-kauf').onclick=()=>kauf(r);$('k-los').onclick=()=>geh(0)}
  else if(s<n){const x=r.schritte[s];zeig(`<div class="koch"><div class="stapel"><div class="kopfz"><b>Schritt ${s+1} von ${n}</b><button data-zu>Schließen</button></div><div class="fort"><i style="width:${(s+1)/n*100}%"></i></div></div><div class="stapel" style="align-content:center">${brauch(r,x.t)}<p class="txt">${esc(x.t)}</p>${T||x.m?`<button id="timer" style="justify-self:start">${T?'':`Timer: ${x.m} Min. starten`}</button>`:''}</div><div class="fuss"><button class="gross" id="k-z">Zurück</button><button class="go gross" id="k-w">${s+1<n?'Weiter':'Fertig'}</button></div></div>`,1);uhr();$('k-z').onclick=()=>geh(s-1);$('k-w').onclick=()=>geh(s+1);const t=$('timer');if(t)t.onclick=()=>{if(T)T=null;else if(x.m){try{ac=ac||new AudioContext();ac.resume()}catch{}T={end:Date.now()+x.m*6e4}}koch()}}
- else{const l=S.v.items,wort=r.zutaten.map(z=>z.name.toLowerCase()),b=l.filter(i=>{const k=i.n.toLowerCase().split(/[ ,(]/)[0];return wort.some(w=>w.includes(k)||k.includes(w.split(/[ ,(]/)[0]))});zeig(`<form class="stapel" id="ff"><h2>Guten Appetit!</h2>${b.length?`<b>Was ist jetzt leer?</b><div>${b.map(i=>`<label class="reihe" style="min-height:44px"><input type="checkbox" name="leer" value="${esc(i.id)}">${esc(i.n)}</label>`).join('')}</div>`:''}<b>Hat es geschmeckt?</b><div class="fuss reihe"><button class="go" value="1">Gern wieder</button><button value="0">Eher nicht nochmal</button></div><button type="button" id="k-z">Zurück zum letzten Schritt</button><button type="button" data-zu>Schließen, ohne zu speichern</button></form>`);$('k-z').onclick=()=>geh(n-1);
+ else{const l=S.v.items,name=n=>n.trim().toLocaleLowerCase('de').replace(/\s+/g,' '),wort=new Set(r.zutaten.map(z=>name(z.name))),b=l.filter(i=>wort.has(name(i.n)));zeig(`<form class="stapel" id="ff"><h2>Guten Appetit!</h2>${b.length?`<b>Was ist jetzt leer?</b><div>${b.map(i=>`<label class="reihe" style="min-height:44px"><input type="checkbox" name="leer" value="${esc(i.id)}">${esc(i.n)}</label>`).join('')}</div>`:''}<b>Hat es geschmeckt?</b><div class="fuss reihe"><button class="go" value="1">Gern wieder</button><button value="0">Eher nicht nochmal</button></div><button type="button" id="k-z">Zurück zum letzten Schritt</button><button type="button" data-zu>Schließen, ohne zu speichern</button></form>`);$('k-z').onclick=()=>geh(n-1);
   $('ff').onsubmit=e=>{e.preventDefault();const weg=new Set([...e.target.querySelectorAll(':checked')].map(c=>c.value)),id=uid(),o={r:cp(r),am:new Date().toISOString(),gut:e.submitter?.value!='0'};S.buch=[...S.buch,{id,...o}];Daten.rezept({id,...o});if(weg.size){S.v={items:S.v.items.filter(i=>!weg.has(i.id))};saveV()}T=null;D.close();drawB();toast('Steht jetzt im Kochbuch.')}}};
 const geh=s=>{S.koch.s=s;koch()},auf=r=>{S.koch={r:cp(r),s:-1};koch()};
-const dazu=(n,m='')=>{const e={id:uid(),n,m,ok:false,am:new Date().toISOString()};S.ein=[...S.ein,e];Daten.einkaufNeu(e)};
-const kauf=r=>{const h=new Set(S.ein.filter(e=>!e.ok).map(e=>e.n.toLowerCase())),l=fehlt(r).filter(z=>z.name&&!h.has(z.name.toLowerCase()));l.forEach(z=>dazu(z.name.slice(0,80),z.menge.slice(0,60)));drawE();toast(l.length?l.map(z=>z.name).join(', ')+' steht auf der Liste.':'Steht schon auf der Liste.')};
+const bring=$('bring');
+const kauf=r=>{
+ const zeilen=fehlt(r).map(z=>[z.name,z.menge].filter(Boolean).join(' '));
+ const feld=$('bring-text'), meldung=$('bring-status');
+ feld.value=zeilen.join('\n');
+ meldung.textContent='';
+ const kopiere=async wert=>{
+  try{
+   await navigator.clipboard.writeText(wert);
+   meldung.textContent='Kopiert. Jetzt in Bring! einfügen.';
+  }catch{
+   feld.focus();
+   const start=feld.value.indexOf(wert);
+   feld.setSelectionRange(start,start+wert.length);
+   meldung.textContent='Bitte den markierten Text manuell kopieren.';
+  }
+ };
+ $('bring-alle').onclick=()=>kopiere(feld.value);
+ $('bring-einzeln').replaceChildren(...zeilen.map(wert=>{
+  const taste=document.createElement('button');
+  taste.type='button';
+  taste.textContent=wert;
+  taste.onclick=()=>kopiere(wert);
+  return taste;
+ }));
+ bring.showModal();
+};
 D.addEventListener('close',()=>{S.koch=null});
 D.addEventListener('click',e=>{if(e.target.closest('[data-zu]'))D.close()});
 
 // Bedienung
-const zuTab=t=>{S.tab=['kochen','einkauf','kochbuch','vorlieben'].includes(t)?t:'kochen';drawTab()};
+const zuTab=t=>{S.tab=['kochen','kochbuch','vorlieben'].includes(t)?t:'kochen';drawTab()};
 $('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t){location.hash=t;zuTab(t);scrollTo(0,0)}};
 addEventListener('hashchange',()=>zuTab(location.hash.slice(1)));
 $('innen').onclick=$('holz').onclick=e=>{const b=e.target.closest('button');if(!b||!ready)return;if(b.dataset.mehr){auf6[b.dataset.mehr]=!auf6[b.dataset.mehr];drawV();return}b.dataset.id?zutat(b.dataset.id):zutat('',b.dataset.neu)};
@@ -131,29 +155,21 @@ $('stop').onclick=()=>ctl?.abort();$('los').onclick=vorschlag;
 $('p-').onclick=()=>{if(S.p.pers>1){S.p={...S.p,pers:S.p.pers-1};saveP()}};$('p+').onclick=()=>{if(S.p.pers<12){S.p={...S.p,pers:S.p.pers+1};saveP()}};
 $('zeit').onclick=e=>{if(e.target.dataset.z){S.zeit=+e.target.dataset.z;drawZ()}};$('wunsch').oninput=e=>S.wunsch=e.target.value;
 $('karten').onclick=e=>{const d=e.target.dataset;if(d.auf)auf(S.r.gerichte[d.auf]);if(d.kauf)kauf(S.r.gerichte[d.kauf])};
-$('ein-form').onsubmit=e=>{e.preventDefault();const n=$('ein').value.trim();if(n){dazu(n);$('ein').value='';drawE()}};
-$('einliste').onclick=e=>{const d=e.target.dataset;if(d.ok){const x=S.ein.find(i=>i.id==d.ok);if(!x)return drawE();S.ein=S.ein.map(i=>i==x?{...x,ok:!x.ok}:i);Daten.einkaufOk(x.id,!x.ok);drawE()}if(d.weg){S.ein=S.ein.filter(i=>i.id!=d.weg);Daten.einkaufWeg([d.weg]);drawE()}};
-const NF=/papier|tücher|tuch|taschent|zahn|seife|shampoo|dusch|deo|creme\b|windel|wasch|spül|putz|reinig|müll|beutel|batterie|folie|kerze|hundefutter|leckerli|kaugummi|geschenk|blumen|tabs/i;
-const fachVon=n=>/käse|sahne|joghurt|quark|butter|schmand|milch|feta|mozzarella/i.test(n)?'milch':/wurst|schinken|fleisch|hack|\beier?\b|speck|fisch|lachs/i.test(n)?'wurst':/sauce|ketchup|senf|saft|glas/i.test(n)?'glas':/salat|gurke|paprika|tomate|zwiebel|möhre|karotte|apfel|lauch|kohl|pilz|zucchini|zitrone/i.test(n)?'gemuese':'vorrat';
-// Auf der gemeinsamen Liste steht auch Klopapier, deshalb erst auswählen
-$('rein').onclick=()=>{const l=S.ein.filter(e=>e.ok);if(!l.length||!ready)return;zeig(`<form id="rf"><h2>Was kommt in die Küche?</h2><p class="note">Angehaktes wird eingeräumt und verschwindet von der Einkaufsliste, auch im Familienkalender. Der Rest bleibt stehen.</p><div>${l.map(e=>`<label class="reihe" style="min-height:44px"><input type="checkbox" value="${esc(e.id)}" ${NF.test(e.n)?'':'checked'}>${esc(e.n)}</label>`).join('')}</div><button class="go">Einräumen</button><button type="button" data-zu>Schließen</button></form>`);
- $('rf').onsubmit=async e=>{e.preventDefault();const w=new Set([...e.target.querySelectorAll(':checked')].map(c=>c.value)),r=S.ein.filter(x=>w.has(x.id));D.close();if(!r.length)return;S.v={items:[...S.v.items,...r.map(x=>{const n=x.n.replace(/ \([^)]*\)$/,'').slice(0,60);return{id:uid(),n,f:fachVon(n),x:false,b:false}})]};saveV();S.ein=S.ein.filter(x=>!w.has(x.id));drawE();if(await Daten.einkaufWeg([...w]))toast(r.length+' eingeräumt.')}};
-$('kopie').onclick=async()=>{try{await navigator.clipboard.writeText(S.ein.filter(e=>!e.ok).map(e=>'- '+e.n+(e.m?' ('+e.m+')':'')).join('\n'));toast('Liste kopiert.')}catch{toast('Kopieren geht hier leider nicht.')}};
 $('buch').onclick=e=>{const d=e.target.dataset;const b=S.buch.find(x=>x.id==(d.buch||d.bweg));if(!b)return;if(d.buch)auf(b.r);if(d.bweg){S.buch=S.buch.filter(x=>x!=b);Daten.rezeptWeg(b.id);drawB();toast('Rezept gelöscht.',()=>{S.buch=[...S.buch,b];Daten.rezept(b);drawB()})}};
 for(const k of['allergie','nicht','gern','basis'])$(k).onchange=e=>{S.p={...S.p,[k]:e.target.value.trim()};saveP();toast('Gemerkt.')};
 $('geraete').onclick=e=>{const x=e.target.dataset.g;if(x){S.p={...S.p,ger:S.p.ger.includes(x)?S.p.ger.filter(y=>y!=x):[...S.p.ger,x]};saveP()}};
 
 // Start
 const status=t=>{$('status').hidden=!t;$('status').textContent=t||''};
-const zeigLogin=t=>{const an=t==null;$('login').hidden=an;$('app').hidden=!an;$('tabs').parentElement.hidden=!an;if(!an){ctl?.abort();D.close();T=null;$('l-t').textContent=t}};
+const zeigLogin=t=>{const an=t==null;$('login').hidden=an;$('app').hidden=!an;$('tabs').parentElement.hidden=!an;if(!an){ctl?.abort();bring.close();D.close();T=null;$('l-t').textContent=t}};
 $('l-f').onsubmit=async e=>{e.preventDefault();$('l-b').disabled=true;$('l-t').textContent='Moment …';const t=await Daten.anmelden($('l-m').value.trim(),$('l-p').value);$('l-b').disabled=false;if(t)$('l-t').textContent=t;else $('l-p').value=''};
 $('ab').onclick=()=>Daten.abmelden();
 if(location.hash)zuTab(location.hash.slice(1));all();
 Daten.start({
  toast,status,
  login:zeigLogin,
- leer:()=>{ready=false;gez=0;Object.assign(S,{v:{items:[]},p:{...DEF},r:{gerichte:[]},ein:[],buch:[],koch:null});all()},
+ leer:()=>{ready=false;gez=0;Object.assign(S,{v:{items:[]},p:{...DEF},r:{gerichte:[]},buch:[],koch:null});all()},
  vorrat:l=>{const neu=!ready;ready=true;if(neu||JSON.stringify(l)!=JSON.stringify(S.v.items)){S.v={items:l};drawV()}},
  dok:(k,x)=>{if(k=='vorlieben'){S.p={...DEF,...x};drawP();drawV()}else{S.r={gerichte:x.gerichte||[]};drawR()}},
- einkauf:l=>{S.ein=l;drawE()},rezepte:l=>{S.buch=l;drawB()}});
+ rezepte:l=>{S.buch=l;drawB()}});
 }
