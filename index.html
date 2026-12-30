@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap">
 <link rel="stylesheet" href="stil.css"></head><body>
-<nav aria-label="Bereiche"><div class="w" id="tabs"><button data-tab="kochen"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7q-2-2 0-4M14 7q-2-2 0-4"/></svg>Kochen</button><button data-tab="einkauf"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M10 13v4M14 13v4"/></svg>Einkauf</button><button data-tab="kochbuch"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H7a2 2 0 0 1-2-2zM5 18h14M9 8h6"/></svg>Kochbuch</button><button data-tab="vorlieben"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14 12 20 12 20z"/></svg>Vorlieben</button></div></nav>
+<nav aria-label="Bereiche"><div class="w" id="tabs"><button data-tab="kochen"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h20M9 7q-2-2 0-4M14 7q-2-2 0-4"/></svg>Kochen</button><button data-tab="kochbuch"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H7a2 2 0 0 1-2-2zM5 18h14M9 8h6"/></svg>Kochbuch</button><button data-tab="vorlieben"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14 12 20 12 20z"/></svg>Vorlieben</button></div></nav>
 <section id="login" hidden><div class="mila" id="l-mila"></div><h1>Kühlschrank-Koch</h1><p>Melde dich mit demselben Konto an wie im Familienkalender.</p>
 <form id="l-f"><label class="f">E-Mail<input type="email" id="l-m" autocomplete="username" required></label><label class="f">Passwort<input type="password" id="l-p" autocomplete="current-password" required></label><button class="go gross" id="l-b">Anmelden</button><p id="l-t" role="status"></p></form></section>
 <main id="app">
@@ -29,7 +29,6 @@
   <div id="karten"></div>
  </section></div>
 </div>
-<div id="v-einkauf" class="w" hidden><section><h2>Einkaufsliste</h2><form class="add" id="ein-form"><input type="text" id="ein" maxlength="80" aria-label="Neuer Artikel" placeholder="Was fehlt noch?"><button class="rot">Dazu</button></form><p class="note" style="margin-top:8px">Dieselbe Liste wie im Familienkalender.</p><ul class="liste" id="einliste"></ul><div class="reihe" id="einfuss" style="margin-top:16px"><button id="rein">Erledigtes einräumen</button><button id="kopie">Liste kopieren</button></div></section></div>
 <div id="v-kochbuch" class="w" hidden><section><h2>Kochbuch</h2><p class="note" style="margin-top:6px">Alles, was du gekocht hast. Die letzten zehn Gerichte werden nicht gleich wieder vorgeschlagen.</p><ul class="liste" id="buch"></ul></section></div>
 <div id="v-vorlieben" class="w" hidden><section class="plan"><h2>Vorlieben</h2>
  <label class="f">Allergien und Unverträglichkeiten<input type="text" id="allergie" maxlength="300" placeholder="z. B. Haselnuss, Laktose"></label>
@@ -39,6 +38,16 @@
  <div><b>Geräte</b><div class="seg" id="geraete" style="margin-top:6px"></div></div>
  <p class="note">Bei Allergien bitte immer selbst auf die Packung schauen. Die KI kann sich irren.</p><button id="ab">Abmelden</button></section></div>
 </main>
+<dialog id="bring" aria-labelledby="bring-titel">
+ <form method="dialog" class="stapel">
+  <div class="kopfz"><h2 id="bring-titel">Für Bring!</h2><button>Schließen</button></div>
+  <p>Tippe auf eine Zutat und füge sie in Bring! ein.</p>
+  <div class="stapel" id="bring-einzeln"></div>
+  <textarea readonly rows="3" aria-label="Alle fehlenden Zutaten" id="bring-text"></textarea>
+  <button type="button" class="go" id="bring-alle">Alle kopieren</button>
+  <p role="status" id="bring-status"></p>
+ </form>
+</dialog>
 <dialog id="dlg"></dialog>
 <div id="msg" role="status" hidden><span></span><button hidden>Rückgängig</button></div>
 <script src="config.js"></script><script src="vendor/supabase.js"></script><script src="daten.js"></script><script src="app.js"></script>
