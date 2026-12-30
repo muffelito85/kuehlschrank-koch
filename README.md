@@ -1,7 +1,9 @@
 # Kühlschrank-Koch
 
 Web-App fürs Handy: Kühlschrank fotografieren, drei Gerichte vorschlagen lassen, Schritt für Schritt kochen.
-Nutzt Supabase-Projekt, Login und Einkaufsliste (`shopping_items`) des Familienkalenders mit.
+Nutzt Supabase-Projekt und Login des Familienkalenders mit.
+Fehlende Zutaten lassen sich einzeln oder zusammen kopieren und manuell in Bring! einfügen.
+Die Einkaufsliste des Familienkalenders bleibt unberührt.
 
 - `index.html`, `stil.css`, `app.js`: Oberfläche. `daten.js`: Anmeldung, Speichern, Abgleich.
 - `supabase/setup.sql`: neue Tabellen (`kitchen_*`), einmal im SQL Editor ausführen.

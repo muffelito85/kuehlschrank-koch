@@ -7,7 +7,6 @@ const zeile=i=>({id:i.id,family_id:fam,name:i.n,compartment:i.f,unsure:!!i.x,use
 const holen={
  vorrat:async()=>{const r=await sb.from('kitchen_items').select('*').eq('family_id',fam).order('created_at').order('id').limit(1000);return[r,d=>{const l=d.map(z=>({id:z.id,n:z.name,f:z.compartment,x:z.unsure,b:z.use_soon}));bekannt=new Map(l.map(i=>[i.id,JSON.stringify(zeile(i))]));geladen=true;ui.status('');ui.vorrat(l)}]},
  dok:async()=>{const r=await sb.from('kitchen_docs').select('key,data').eq('family_id',fam);return[r,d=>d.forEach(z=>ui.dok(z.key,z.data))]},
- einkauf:async()=>{const r=await sb.from('shopping_items').select('id,title,quantity,completed,created_at').eq('family_id',fam).order('created_at').limit(1000);return[r,d=>ui.einkauf(d.map(z=>({id:z.id,n:z.title,m:z.quantity||'',ok:!!z.completed,am:z.created_at})))]},
  rezepte:async()=>{const r=await sb.from('kitchen_recipes').select('id,recipe,cooked_at,liked').eq('family_id',fam).order('cooked_at',{ascending:false}).limit(300);return[r,d=>ui.rezepte(d.map(z=>({id:z.id,r:z.recipe,am:z.cooked_at,gut:z.liked})))]}};
 for(const k in holen)B[k]={offen:0,nr:0,letzte:''};
 const lade=async k=>{const b=B[k],wer=user;if(!wer||b.offen)return;const nr=++b.nr;let r,f;try{[r,f]=await holen[k]()}catch(e){r={error:e}}
@@ -24,9 +23,6 @@ const vorrat=items=>{const soll=new Map(items.map(i=>[i.id,zeile(i)])),neu=[...s
  return schreibe('vorrat',async()=>{if(neu.length){const r=await sb.from('kitchen_items').upsert(neu);if(r.error)return r}
   for(let i=0;i<weg.length;i+=100){const r=await sb.from('kitchen_items').delete().eq('family_id',fam).in('id',weg.slice(i,i+100));if(r.error)return r}})};
 const dok=(key,data)=>{const x=JSON.parse(JSON.stringify(data));return schreibe('dok',()=>sb.from('kitchen_docs').upsert({family_id:fam,key,data:x}))};
-const einkaufNeu=e=>schreibe('einkauf',()=>sb.from('shopping_items').insert({id:e.id,family_id:fam,title:e.n,quantity:e.m,completed:false}));
-const einkaufOk=(id,ok)=>schreibe('einkauf',()=>sb.from('shopping_items').update({completed:ok}).eq('id',id).eq('family_id',fam));
-const einkaufWeg=ids=>schreibe('einkauf',()=>sb.from('shopping_items').delete().eq('family_id',fam).in('id',ids));
 const rezept=b=>schreibe('rezepte',()=>sb.from('kitchen_recipes').upsert({id:b.id,family_id:fam,recipe:b.r,cooked_at:b.am,liked:b.gut}));
 const rezeptWeg=id=>schreibe('rezepte',()=>sb.from('kitchen_recipes').delete().eq('id',id).eq('family_id',fam));
 const ki=async(body,signal)=>{const{data,error}=await sb.functions.invoke(C.aiFunction,{body,signal});if(!error)return data;
@@ -38,7 +34,7 @@ const rein=async()=>{const{data}=await sb.auth.getSession(),u=data.session?.user
  if(m.error){const t='Keine Verbindung. Bitte gleich noch mal versuchen.';aus(t);setTimeout(()=>{if(!user)rein()},8000);return t}
  if(!m.data){const t='Dieses Konto ist noch nicht für die Familie freigeschaltet.';aus(t);return t}
  if(user)return'';user=u.id;ui.login(null);
- kanal=sb.channel('koch-'+fam);for(const[t,k]of[['kitchen_items','vorrat'],['kitchen_docs','dok'],['shopping_items','einkauf'],['kitchen_recipes','rezepte']])kanal.on('postgres_changes',{event:'*',schema:'public',table:t},()=>lade(k));kanal.subscribe();
+ kanal=sb.channel('koch-'+fam);for(const[t,k]of[['kitchen_items','vorrat'],['kitchen_docs','dok'],['kitchen_recipes','rezepte']])kanal.on('postgres_changes',{event:'*',schema:'public',table:t},()=>lade(k));kanal.subscribe();
  clearInterval(uhr);uhr=setInterval(()=>{if(!document.hidden)ladeAlles()},30000);ladeAlles();return''};
 const anmelden=async(email,password)=>{const r=await sb.auth.signInWithPassword({email,password}).catch(error=>({error}));if(r.error)return/invalid login/i.test(r.error.message)?'E-Mail oder Passwort stimmt nicht.':/confirm/i.test(r.error.message)?'Bitte bestätige zuerst deine E-Mail-Adresse.':'Anmelden klappt gerade nicht. Bitte gleich noch mal versuchen.';return rein()};
 // Nur dieses Gerät abmelden, nicht alle
@@ -47,4 +43,4 @@ const start=u=>{ui=u;sb=window.supabase.createClient(C.url,C.anonKey,{auth:{pers
  sb.auth.onAuthStateChange(e=>{if(e=='SIGNED_OUT'&&user)setTimeout(()=>aus(),0)});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ladeAlles()});addEventListener('online',ladeAlles);
  if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});rein()};
-return{start,anmelden,abmelden,vorrat,dok,einkaufNeu,einkaufOk,einkaufWeg,rezept,rezeptWeg,ki}})();
+return{start,anmelden,abmelden,vorrat,dok,rezept,rezeptWeg,ki}})();
