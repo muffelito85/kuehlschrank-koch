@@ -47,10 +47,12 @@
 <dialog id="bring" aria-labelledby="bring-titel">
  <form method="dialog" class="stapel">
   <div class="kopfz"><h2 id="bring-titel">Für Bring!</h2><button>Schließen</button></div>
-  <p>Tippe auf eine Zutat und füge sie in Bring! ein.</p>
+  <button type="button" class="go gross" id="bring-start">In Bring! öffnen</button>
+  <p class="note">Nur fehlende Zutaten mit Mengen werden über einen 10 Minuten gültigen Link geteilt. In Bring! bitte die Liste bestätigen.</p>
+  <p>Oder zum Kopieren antippen</p>
   <div class="stapel" id="bring-einzeln"></div>
   <textarea readonly rows="3" aria-label="Alle fehlenden Zutaten" id="bring-text"></textarea>
-  <button type="button" class="go" id="bring-alle">Alle kopieren</button>
+  <button type="button" id="bring-alle">Alle kopieren</button>
   <p role="status" id="bring-status"></p>
  </form>
 </dialog>
